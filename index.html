@@ -2,131 +2,333 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>AGI_CODE 古堡花園入口</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e0b">
+  <meta name="description" content="古堡 VS 塔羅電子書｜Foxokiso 數位閱讀入口。AI 守門，人類探索。">
+  <title>古堡 VS 塔羅電子書｜Foxokiso Digital Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100e0b;
+      --panel: #19150f;
+      --panel-2: #211b12;
+      --gold: #d7b66d;
+      --gold-light: #f1dfaa;
+      --muted: #b9ad96;
+      --line: rgba(215,182,109,.22);
+      --serif: "Noto Serif TC", "Microsoft JhengHei", serif;
+      --sans: Inter, "Microsoft JhengHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      background:#0e0e0e;
-      color:#f5e9b8;
-      font-family:"Microsoft JhengHei",sans-serif;
-      text-align:center;
-      margin:0;
-      padding:2rem;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(135,93,37,.22), transparent 48%),
+        linear-gradient(180deg, #100e0b 0%, #15110c 48%, #0d0c0a 100%);
+      color: #f5efdf;
+      font-family: var(--sans);
+      line-height: 1.7;
     }
-    h1 { color:#d7c68a; letter-spacing:0.1em; }
-    .links { margin-top:2rem; }
-    a {
-      display:block;
-      margin:1rem auto;
-      padding:0.8rem 1.2rem;
-      max-width:18rem;
-      background:#f5e9b8;
-      color:#111;
-      text-decoration:none;
-      border-radius:6px;
-      font-weight:600;
-      letter-spacing:0.05em;
-      transition:background 0.25s;
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 44px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid rgba(215,182,109,.16);
+      background: rgba(16,14,11,.88);
+      backdrop-filter: blur(16px);
     }
-    a:hover { background:#d7c68a; }
-    footer {
-      margin-top:3rem;
-      font-size:0.8rem;
-      color:#a9996a;
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .crest {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border: 1px solid var(--gold); border-radius: 50%;
+      color: var(--gold-light); font-family: var(--serif); font-size: 22px;
+      box-shadow: inset 0 0 18px rgba(215,182,109,.12), 0 0 18px rgba(215,182,109,.08);
     }
-    /* 播放框樣式 */
-    .player-box {
-      border: 3px solid #ff851b;
-      border-radius: 12px;
-      padding: 20px;
-      max-width: 700px;
-      margin: 40px auto;
-      background: #111;
-      color: #ffdc00;
-      box-shadow: 0 0 15px rgba(0,0,0,0.5);
-      text-align: center;
+    .brand-name { font-family: var(--serif); font-weight: 700; letter-spacing: .12em; color: var(--gold-light); }
+    .brand-sub { display: block; color: #988b73; font: 9px var(--sans); letter-spacing: .2em; margin-top: -3px; }
+    .navlinks { display: flex; align-items: center; gap: 26px; }
+    .navlinks a { color: #c9bea9; text-decoration: none; font-size: 13px; transition: color .2s; }
+    .navlinks a:hover { color: var(--gold-light); }
+    .nav-cta, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid var(--gold); border-radius: 3px; padding: 11px 19px;
+      color: #1b150b; background: linear-gradient(135deg, #f0d99c, #b88d42);
+      font-weight: 700; font-size: 13px; text-decoration: none;
+      box-shadow: 0 7px 24px rgba(0,0,0,.22); transition: transform .2s, filter .2s;
     }
-    video {
-      border-radius: 8px;
-      box-shadow: 0 0 12px rgba(0,0,0,0.4);
+    .nav-cta:hover, .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .button.secondary { color: var(--gold-light); background: transparent; box-shadow: none; }
+    .hero { position: relative; overflow: hidden; padding: 92px 0 78px; }
+    .hero:before, .hero:after {
+      content: ""; position: absolute; pointer-events: none; border: 1px solid rgba(215,182,109,.12);
+      width: 480px; height: 480px; border-radius: 50%; top: 18px; right: -170px;
+      box-shadow: 0 0 0 28px rgba(215,182,109,.018), 0 0 0 58px rgba(215,182,109,.014);
     }
-    form {
-      margin-top:2rem;
+    .hero:after { width: 330px; height: 330px; top: 95px; right: -95px; }
+    .hero-grid { display: grid; grid-template-columns: 1.12fr .88fr; align-items: center; gap: 60px; position: relative; z-index: 1; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--gold); font-size: 11px; letter-spacing: .24em; font-weight: 700; }
+    .eyebrow:before { content: ""; width: 34px; height: 1px; background: var(--gold); }
+    h1 { margin: 22px 0 18px; max-width: 650px; font: 900 clamp(38px, 5.5vw, 68px)/1.25 var(--serif); letter-spacing: .04em; }
+    h1 em { color: var(--gold-light); font-style: normal; text-shadow: 0 4px 28px rgba(215,182,109,.18); }
+    .lead { max-width: 560px; color: #c7bda9; font-size: 16px; line-height: 2; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 32px; }
+    .motto { margin-top: 38px; padding-left: 16px; border-left: 2px solid var(--gold); color: #a99b80; font: 13px var(--serif); letter-spacing: .12em; }
+    .book-stage { min-height: 420px; display: grid; place-items: center; position: relative; }
+    .halo { position: absolute; width: 330px; height: 330px; border: 1px solid rgba(215,182,109,.26); border-radius: 50%; box-shadow: 0 0 80px rgba(215,182,109,.08), inset 0 0 60px rgba(215,182,109,.05); }
+    .halo:before, .halo:after { content: ""; position: absolute; inset: 18px; border: 1px dashed rgba(215,182,109,.22); border-radius: 50%; }
+    .halo:after { inset: -24px; border-style: solid; opacity: .45; }
+    .book {
+      position: relative; width: 245px; min-height: 330px; padding: 30px 25px;
+      background: linear-gradient(145deg, #49351b, #20180e 48%, #100d09);
+      border: 1px solid #a98243; border-radius: 4px 12px 12px 4px;
+      box-shadow: 18px 22px 42px rgba(0,0,0,.55), inset 7px 0 10px rgba(0,0,0,.45), inset 0 0 0 7px rgba(215,182,109,.06);
+      transform: perspective(900px) rotateY(-9deg) rotateZ(-2deg);
     }
-    input, button {
-      padding:0.6rem;
-      margin:0.5rem;
-      border-radius:6px;
-      border:none;
+    .book:before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: rgba(241,223,170,.28); }
+    .book-frame { height: 100%; min-height: 268px; border: 1px solid rgba(215,182,109,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+    .book-mark { color: var(--gold-light); font-size: 42px; line-height: 1; margin-bottom: 24px; }
+    .book-title { font: 700 25px/1.55 var(--serif); color: #f2dfad; letter-spacing: .1em; }
+    .book-rule { width: 42px; height: 1px; background: var(--gold); margin: 18px auto; }
+    .book-caption { color: #bba77d; font-size: 9px; letter-spacing: .24em; }
+    .section { padding: 76px 0; border-top: 1px solid rgba(215,182,109,.12); }
+    .section-head { text-align: center; margin: 0 auto 38px; max-width: 650px; }
+    .section-kicker { color: var(--gold); font-size: 10px; letter-spacing: .25em; font-weight: 700; }
+    h2 { margin: 9px 0 12px; font: 700 clamp(26px, 3vw, 36px)/1.4 var(--serif); letter-spacing: .08em; }
+    .section-head p { color: var(--muted); margin: 0; font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature {
+      padding: 28px 25px; min-height: 190px; background: linear-gradient(145deg, rgba(38,30,19,.92), rgba(22,18,13,.9));
+      border: 1px solid var(--line); position: relative;
     }
-    button {
-      background:#f5e9b8;
-      color:#111;
-      font-weight:600;
-      cursor:pointer;
+    .feature:after { content: ""; position: absolute; width: 34px; height: 1px; background: var(--gold); bottom: 0; left: 25px; }
+    .feature-icon { font-size: 24px; color: var(--gold-light); }
+    .feature h3 { margin: 14px 0 8px; color: #ead8ac; font: 600 18px var(--serif); }
+    .feature p { margin: 0; color: #afa38e; font-size: 13px; line-height: 1.9; }
+    .reader-panel {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
     }
-    button:hover { background:#d7c68a; }
+    .reader-card {
+      padding: 30px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(40,31,19,.95), rgba(22,18,13,.95));
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; text-decoration: none;
+      transition: border-color .2s, transform .2s;
+    }
+    .reader-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .reader-card small { display: block; color: var(--gold); letter-spacing: .18em; font-size: 9px; }
+    .reader-card strong { display: block; margin-top: 5px; font: 600 20px var(--serif); color: #f0e3c4; }
+    .reader-card span { color: var(--gold-light); font-size: 24px; }
+    .video-shell { max-width: 820px; margin: 0 auto; padding: 12px; border: 1px solid var(--line); background: #0a0907; box-shadow: 0 20px 55px rgba(0,0,0,.35); }
+    .video-top { display: flex; justify-content: space-between; gap: 12px; color: var(--gold); font-size: 10px; letter-spacing: .16em; padding: 5px 5px 13px; }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #050505; border: 1px solid rgba(215,182,109,.12); }
+    .video-note { text-align: center; color: #91846d; font-size: 11px; margin: 14px 0 0; }
+    .gate { max-width: 620px; margin: 0 auto; padding: 30px; border: 1px solid var(--line); background: rgba(25,21,15,.8); text-align: center; }
+    .gate p { color: var(--muted); font-size: 13px; margin: 4px 0 18px; }
+    .gate form { display: flex; gap: 10px; }
+    .gate input { flex: 1; min-width: 0; padding: 13px 14px; border: 1px solid rgba(215,182,109,.35); border-radius: 2px; background: #100e0b; color: #f5efdf; outline: none; }
+    .gate input:focus { border-color: var(--gold); }
+    .gate button { padding: 0 20px; border: 0; border-radius: 2px; background: linear-gradient(135deg, #f0d99c, #b88d42); color: #1b150b; font-weight: 700; cursor: pointer; }
+    footer { border-top: 1px solid rgba(215,182,109,.14); padding: 30px 0 38px; color: #827760; font-size: 11px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: #b6a784; text-decoration: none; }
+    .footer-links a:hover { color: var(--gold-light); }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 32px, 560px); }
+      .nav { min-height: 64px; }
+      .navlinks { display: none; }
+      .nav-cta { padding: 9px 12px; font-size: 11px; }
+      .hero { padding: 64px 0 55px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 25px; }
+      .book-stage { min-height: 350px; }
+      .halo { width: 270px; height: 270px; }
+      .book { width: 210px; min-height: 285px; }
+      .book-frame { min-height: 225px; }
+      .book-title { font-size: 22px; }
+      .feature-grid { grid-template-columns: 1fr; gap: 12px; }
+      .feature { min-height: auto; padding: 22px; }
+      .reader-panel { grid-template-columns: 1fr; }
+      .reader-card { padding: 23px; }
+      .section { padding: 58px 0; }
+      .gate { padding: 23px 18px; }
+      .gate form { flex-direction: column; }
+      .gate button { min-height: 44px; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <h1>AGI_CODE 古堡花園入口</h1>
-  <p>請選擇適合的閱讀器版本：</p>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="古堡電子書首頁">
+        <span class="crest">堡</span>
+        <span><span class="brand-name">古堡藏書閣</span><span class="brand-sub">FOXOKISO DIGITAL LIBRARY</span></span>
+      </a>
+      <nav class="navlinks" aria-label="主要導覽">
+        <a href="#about">藏書理念</a>
+        <a href="#read">開始閱讀</a>
+        <a href="#film">影像展演</a>
+        <a href="#garden">古堡密令</a>
+      </nav>
+      <a class="nav-cta" href="#read">進入藏書閣　↗</a>
+    </div>
+  </header>
 
-  <div class="links">
-    <a href="md-reader.html">💻 電腦版電子書閱讀器</a>
-    <a href="md-reader-mobile.html">📱 手機版電子書閱讀器</a>
-  </div>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">THE CASTLE × TAROT · DIGITAL BOOK</div>
+          <h1>古堡 <em>VS</em><br>塔羅電子書</h1>
+          <p class="lead">一座收藏故事、思想與探索歷程的數位藏書閣。從古堡的守門試煉，到花園的自由探索，邀請你翻開屬於自己的篇章。</p>
+          <div class="hero-actions">
+            <a class="button" href="md-reader.html">💻 電腦版閱讀</a>
+            <a class="button secondary" href="md-reader-mobile.html">📱 手機版閱讀</a>
+          </div>
+          <div class="motto">AI 守門，人類探索。　錯誤封存，失敗轉化。</div>
+        </div>
+        <div class="book-stage" aria-label="古堡藏書閣主題書籍視覺">
+          <div class="halo"></div>
+          <div class="book">
+            <div class="book-frame">
+              <div class="book-mark">✦</div>
+              <div class="book-title">古堡<br>VS<br>塔羅</div>
+              <div class="book-rule"></div>
+              <div class="book-caption">THE GARDEN OF DISCOVERY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <!-- 首頁影片輪播 -->
-  <div class="player-box">
-    <h2 id="info">首頁影片播放</h2>
-    <video id="autoVideo" width="640" height="360" controls autoplay muted>
-      <source id="videoSource" src="" type="video/mp4">
-      您的瀏覽器不支援影片播放
-    </video>
-  </div>
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">INSIDE THE LIBRARY</div>
+          <h2>不只是一本書，而是一段探索旅程</h2>
+          <p>以 C+G 雙重視角交織技術、秩序、哲思與寓言，收錄十二個章節的完整旅程。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon">♜</div>
+            <h3>古堡・守門與秩序</h3>
+            <p>從認證、防線到責任，記錄制度、執行與守護的思考。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">✧</div>
+            <h3>塔羅・寓言與人性</h3>
+            <p>透過象徵、試煉與故事，重新理解選擇、價值與蛻變。</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">❖</div>
+            <h3>花園・探索與新生</h3>
+            <p>花園不是終點，而是新的起點；每一次閱讀都是重新出發。</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-  <!-- 古堡密令表單 -->
-  <form id="castleForm" autocomplete="off" novalidate>
-    <label>請輸入古堡密令</label><br>
-    <input type="text" name="secret" placeholder="輸入密令片段" required />
-    <button type="submit">進入古堡花園</button>
-  </form>
+    <section class="section" id="read">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">CHOOSE YOUR READING ROOM</div>
+          <h2>選擇你的閱讀方式</h2>
+          <p>保留原有閱讀器入口，依照使用裝置直接進入。</p>
+        </div>
+        <div class="reader-panel">
+          <a class="reader-card" href="md-reader.html">
+            <div><small>DESKTOP EDITION</small><strong>電腦版電子書閱讀器</strong></div>
+            <span>↗</span>
+          </a>
+          <a class="reader-card" href="md-reader-mobile.html">
+            <div><small>MOBILE EDITION</small><strong>手機版電子書閱讀器</strong></div>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
-  <footer>© Foxokiso — 電子書入口 · 支援電腦與手機</footer>
+    <section class="section" id="film">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">THE CASTLE SCREENING ROOM</div>
+          <h2>古堡影像展演</h2>
+          <p>在文字之外，以影像延伸故事與情感。</p>
+        </div>
+        <div class="video-shell">
+          <div class="video-top"><span>FOXOKISO · VISUAL ARCHIVE</span><span id="videoLabel">NOW SHOWING</span></div>
+          <video id="autoVideo" controls autoplay muted playsinline preload="metadata">
+            <source id="videoSource" src="img/ad.mp4" type="video/mp4">
+            您的瀏覽器不支援影片播放。
+          </video>
+          <p class="video-note">影片播放若未自動開始，可按下播放鍵。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="garden">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">THE GARDEN GATE</div>
+          <h2>古堡花園入口</h2>
+          <p>通過守門試煉，繼續你的探索旅程。</p>
+        </div>
+        <div class="gate">
+          <p>請輸入古堡密令，前往花園入口。</p>
+          <form id="castleForm" autocomplete="off" novalidate>
+            <input type="text" name="secret" placeholder="輸入密令片段" aria-label="古堡密令" required>
+            <button type="submit">開啟花園　↗</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© Foxokiso · 古堡藏書閣　保留所有權利</span>
+      <div class="footer-links">
+        <a href="https://28825252.sbs/">古堡電影窗口</a>
+        <a href="https://28825252.xyz/">塔羅神域</a>
+        <a href="https://game.pk530.fun/">古堡 GAME</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    // 輪播影片清單
+    // 保留原有影片輪播路徑與播放順序
     const videos = ["img/ad.mp4", "img/foxokiso.mp4", "img/love.mp4", "img/courage.mp4", "img/witness.mp4", "img/believe.mp4", "img/ni.mp4", "img/rich.mp4"];
     const video = document.getElementById("autoVideo");
     const source = document.getElementById("videoSource");
+    const videoLabel = document.getElementById("videoLabel");
     let currentIndex = 0;
 
     function playVideo(index) {
       source.src = videos[index];
       video.load();
-      video.play().catch(err => console.log("播放失敗:", err));
-      document.getElementById("info").innerText = `🛡️ 播放中：${videos[index]}`;
+      video.play().catch(() => {});
+      videoLabel.textContent = "影片 " + (index + 1) + " / " + videos.length;
     }
-    playVideo(currentIndex);
     video.addEventListener("ended", () => {
       currentIndex = (currentIndex + 1) % videos.length;
       playVideo(currentIndex);
     });
 
-    // 古堡密令判斷
-    const form = document.getElementById('castleForm');
-    const SUCCESS_REDIRECT = 'https://foxokiso.xyz/agi/index.html';
-    const CASTLE_SECRET = '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^';
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const input = (fd.get('secret') || '').toLowerCase();
-      if (input.includes(CASTLE_SECRET.toLowerCase())) {
+    // 保留原有密令驗證及成功後導向
+    const form = document.getElementById("castleForm");
+    const SUCCESS_REDIRECT = "https://foxokiso.xyz/agi/index.html";
+    const CASTLE_SECRET = "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^";
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = new FormData(form).get("secret") || "";
+      if (String(input).toLowerCase().includes(CASTLE_SECRET.toLowerCase())) {
         window.location.href = SUCCESS_REDIRECT;
       } else {
-        alert('守門者：你的密語尚未被接受。');
+        alert("守門者：你的密語尚未被接受。");
       }
     });
   </script>
