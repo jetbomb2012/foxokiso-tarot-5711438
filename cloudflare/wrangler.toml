@@ -1,0 +1,14 @@
+name = "foxokiso-book-auth"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "BOOK_CONTENT"
+id = "REPLACE_WITH_PRODUCTION_KV_NAMESPACE_ID"
+
+[vars]
+# Google OAuth Web Client ID is public and may be set here.
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_WEB_CLIENT_ID"
+# Optional comma-separated email allowlist. Leave empty to allow any verified Google account.
+ALLOWED_EMAILS = ""
