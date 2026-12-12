@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <title>Foxokiso 古堡電子書閱讀器</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="assets/castle-reader.js" defer></script>
   <style>
     body {
+      margin: 0;
       font-family: "Microsoft JhengHei", sans-serif;
       background: #001f3f;
       color: #ffdc00;
       text-align: center;
-      padding: 50px;
-      margin: 0;
     }
-    h1 { color:#ff851b; }
+    h1 { color: #ff851b; }
     .player-box {
       border: 3px solid #ff851b;
       border-radius: 12px;
@@ -23,79 +23,42 @@
       background: #111;
       color: #ffdc00;
       box-shadow: 0 0 15px rgba(0,0,0,0.5);
-      text-align: center;
     }
     video {
+      max-width: 100%;
+      height: auto;
       border-radius: 8px;
       box-shadow: 0 0 12px rgba(0,0,0,0.4);
     }
   </style>
-<script src="assets/castle-reader.js" defer></script>
-<style>body{padding:0} video{max-width:100%;height:auto}</style>
 </head>
 <body>
-<div data-castle-reader="desktop"></div>
+  <div data-castle-reader="desktop"></div>
   <h1>AGI — CODE｜Foxokiso 首頁影片輪播</h1>
-
-  <!-- 輪播播放器 -->
   <div class="player-box">
     <h2 id="info">首頁影片播放</h2>
-    <video id="autoVideo" width="640" height="360" controls autoplay muted>
+    <video id="autoVideo" width="640" height="360" controls autoplay muted playsinline>
       <source id="videoSource" src="" type="video/mp4">
       您的瀏覽器不支援影片播放
     </video>
   </div>
-
   <script>
-    // 三部影片清單
-    const videos = ["img/ad.mp4", "img/foxokiso.mp4", "img/love.mp4", "img/courage.mp4"]
+    const videos = ["img/ad.mp4", "img/foxokiso.mp4", "img/love.mp4", "img/courage.mp4"];
     const video = document.getElementById("autoVideo");
     const source = document.getElementById("videoSource");
     let currentIndex = 0;
-
     function playVideo(index) {
       source.src = videos[index];
       video.load();
       video.play().catch(err => console.log("播放失敗:", err));
-      document.getElementById("info").innerText =
-        `🛡️ 播放中：${videos[index]}`;
+      document.getElementById("info").textContent = "播放中：" + videos[index];
     }
-
-    // 初始播放第一部
     playVideo(currentIndex);
-
-    // 播放結束後自動換下一部
     video.addEventListener("ended", () => {
       currentIndex = (currentIndex + 1) % videos.length;
       playVideo(currentIndex);
     });
   </script>
-<form id="castleForm" autocomplete="off" novalidate>
-  <label>請輸入古堡密令</label>
-  <input type="text" name="secret" placeholder="輸入密令片段" required />
-  <button type="submit">進入古堡花園</button>
-</form>
-
-<script>
-(function() {
-  const form = document.getElementById('castleForm');
-  const SUCCESS_REDIRECT = 'https://foxokiso.xyz/agi/index.html';
-
-  // 古堡密令（可替換成你要的字串）
-  const CASTLE_SECRET = '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^';
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const input = (fd.get('secret') || '').toLowerCase();
-
-    // 判斷：只要輸入字串中包含密令片段，就通過
-    if (input.includes(CASTLE_SECRET.toLowerCase())) {
-      window.location.href = SUCCESS_REDIRECT;
-    } else {
-      alert('守門者：你的密語尚未被接受。');
-    }
-  });
-})();
-</script>
-</body></html>
+  <noscript>請開啟 JavaScript 以使用古堡會員閱讀器。</noscript>
+</body>
+</html>
