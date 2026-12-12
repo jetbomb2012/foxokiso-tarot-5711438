@@ -280,11 +280,7 @@
           <p>通過守門試煉，繼續你的探索旅程。</p>
         </div>
         <div class="gate">
-          <p>請輸入古堡密令，前往花園入口。</p>
-          <form id="castleForm" autocomplete="off" novalidate>
-            <input type="text" name="secret" placeholder="輸入密令片段" aria-label="古堡密令" required>
-            <button type="submit">開啟花園　↗</button>
-          </form>
+          <p>會員登入與閱讀權限，請使用上方 Google 登入入口。</p>
         </div>
       </div>
     </section>
@@ -320,19 +316,6 @@
       playVideo(currentIndex);
     });
 
-    // 保留原有密令驗證及成功後導向
-    const form = document.getElementById("castleForm");
-    const SUCCESS_REDIRECT = "https://foxokiso.xyz/agi/index.html";
-    const CASTLE_SECRET = "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^";
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const input = new FormData(form).get("secret") || "";
-      if (String(input).toLowerCase().includes(CASTLE_SECRET.toLowerCase())) {
-        window.location.href = SUCCESS_REDIRECT;
-      } else {
-        alert("守門者：你的密語尚未被接受。");
-      }
-    });
   </script>
 </body>
 </html>
