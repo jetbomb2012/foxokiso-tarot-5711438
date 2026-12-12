@@ -8,7 +8,8 @@
   const memberText = {
     loading: "正在確認會員狀態…", guest: "尚未登入",
     pending: "已登入，閱讀權待古堡核准", approved: "古堡會員 · 已開放全 24 章",
-    unavailable: "暫時無法確認會員狀態"
+    unavailable: "暫時無法確認會員狀態",
+    logoutUnknown: "尚未確認登出，請重新確認會員狀態。"
   };
 
   function el(tag, text, cls) {
@@ -25,7 +26,7 @@
   }
   function api(path, options = {}) {
     return fetch(identity + path, {
-      ...options, credentials: "include", cache: "no-store",
+      ...options, signal: AbortSignal.timeout(15000), credentials: "include", cache: "no-store",
       referrerPolicy: "no-referrer", redirect: "error"
     });
   }
@@ -126,6 +127,27 @@
       ++readVersion;
       view.replaceChildren();
     }
+    // Every identity transition invalidates both pending requests and displayed data.
+    function setIdentity(status, identity = null) {
+      generation++;
+      statusName = status;
+      member = identity;
+      catalogue = [];
+      protectedReset();
+      nav.replaceChildren();
+      renderAccount();
+      if (reader && status !== "approved") renderGate();
+    }
+    function approvedAt(epoch) {
+      return epoch === generation && statusName === "approved" && !disabledByPage;
+    }
+    function handleDenial(response) {
+      if (response.status !== 401 && response.status !== 403) return false;
+      const signedOut = response.status === 401;
+      setIdentity(signedOut ? "guest" : "pending", signedOut ? null : member);
+      if (channel) channel.postMessage(signedOut ? "logout" : "entitlement-revoked");
+      return true;
+    }
     function loginLink() {
       const link = el("a", "使用 Google 登入", "action primary");
       link.href = identity + "/auth/google/login?return_to=" + (mobile ? "mobile" : reader ? "reader" : "home");
@@ -143,7 +165,7 @@
       if (statusName === "guest") actions.append(loginLink());
       if (statusName === "approved" || statusName === "pending")
         actions.append(action("登出", logout));
-      if (statusName === "unavailable" || statusName === "pending")
+      if (statusName === "unavailable" || statusName === "logoutUnknown" || statusName === "pending")
         actions.append(action("重新確認", refresh));
     }
     function notes(message) { view.replaceChildren(el("p", message, "notice")); }
@@ -151,6 +173,7 @@
       switch (statusName) {
         case "guest": notes("登入後可查看古堡會員的閱讀權。"); break;
         case "pending": notes("古堡核准後，即可閱讀 C 與 G 系列全部 24 章。"); break;
+        case "logoutUnknown": notes(memberText.logoutUnknown); break;
         case "unavailable": notes("身分服務暫時無法連線。"); break;
         default: notes("正在載入…");
       }
@@ -182,49 +205,53 @@
     }
     async function showChapter() {
       protectedReset();
-      if (statusName !== "approved") { renderGate(); return; }
-      if (!catalogue.length) { notes("章節目錄尚未載入。"); return; }
-      const id = current, ticket = readVersion;
+      if (!approvedAt(generation)) { renderGate(); return; }
+      if (!catalogue.length) return;
+      const epoch = generation;
+      const ticket = readVersion;
+      const currentRead = () => approvedAt(epoch) && ticket === readVersion;
       notes("正在載入章節…");
       try {
-        const response = await api("/api/chapters/" + id);
-        if (ticket !== readVersion) return;
-        if (response.status === 401 || response.status === 403) {
-          if (response.status === 401) member = null;
-          statusName = response.status === 401 ? "guest" : "pending";
-          renderAccount(); renderGate(); return;
-        }
-        if (!response.ok) throw Error();
-        if (!(response.headers.get("Content-Type") || "").toLowerCase().startsWith("text/markdown")) throw Error();
+        const response = await api("/api/chapters/" + current);
+        // All 24 chapters share one entitlement. Even an older navigation in
+        // this session can report that it was withdrawn.
+        if (!approvedAt(epoch) || handleDenial(response) || !currentRead()) return;
+        const mediaType = (response.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+        if (!response.ok || mediaType !== "text/markdown") throw Error("Invalid chapter response");
         const body = await response.text();
-        if (ticket === readVersion) view.replaceChildren(markdown(body));
+        if (currentRead()) view.replaceChildren(markdown(body));
       } catch {
-        if (ticket === readVersion) {
+        if (currentRead()) {
           notes("章節暫時無法載入。");
           view.append(action("重試章節", showChapter));
         }
       }
     }
     async function loadCatalogue() {
+      const epoch = generation;
+      if (!reader || !approvedAt(epoch)) return;
       try {
         const response = await api("/api/chapters");
-        if (!response.ok) throw Error();
+        if (!approvedAt(epoch) || handleDenial(response)) return;
+        if (!response.ok) throw Error("Invalid catalogue response");
         const {chapters} = await response.json();
+        if (!approvedAt(epoch)) return;
         if (!Array.isArray(chapters) || chapters.length !== ids.size ||
             chapters.some(row => !row || !ids.has(row.id) || typeof row.title !== "string") ||
-            new Set(chapters.map(row => row.id)).size !== ids.size) throw Error();
-        catalogue = chapters.slice().sort((a, b) => a.id.localeCompare(b.id));
+            new Set(chapters.map(row => row.id)).size !== ids.size) throw Error("Invalid catalogue");
+        catalogue = chapters.map(({id, title}) => ({id, title})).sort((a, b) => a.id.localeCompare(b.id));
         renderChoices();
-        if (!disabledByPage && statusName === "approved") await showChapter();
+        await showChapter();
       } catch {
-        nav.replaceChildren(el("h2", "章節目錄"), el("p", "目錄暫時無法載入。"), action("重試目錄", loadCatalogue));
+        if (!approvedAt(epoch)) return;
+        nav.replaceChildren(el("p", "目錄暫時無法載入。"), action("重試目錄", loadCatalogue));
       }
     }
     async function refresh() {
       if (loggingOut || disabledByPage) return;
-      const ticket = ++generation;
-      member = null; statusName = "loading"; protectedReset(); renderAccount();
-      if (reader) renderGate();
+      const wasApproved = statusName === "approved";
+      setIdentity("loading");
+      const ticket = generation;
       try {
         const response = await api("/auth/me");
         let info = null;
@@ -235,9 +262,11 @@
               typeof info.csrf_token !== "string" || !info.csrf_token) throw Error();
         }
         if (ticket !== generation) return;
-        member = info;
-        statusName = !info ? "guest" : info.can_read_all ? "approved" : "pending";
-        if (reader && info) {
+        setIdentity(!info ? "guest" : info.can_read_all ? "approved" : "pending", info);
+        if (wasApproved && statusName !== "approved" && channel) {
+          channel.postMessage(info ? "entitlement-revoked" : "logout");
+        }
+        if (reader && statusName === "approved") {
           let saved;
           try {
             const raw = sessionStorage.getItem("castle-reader-return");
@@ -251,46 +280,45 @@
             }
             current = saved.chapter;
             history.replaceState(null, "", "#" + current);
-            renderChoices();
           }
         }
       } catch {
         if (ticket !== generation) return;
-        statusName = "unavailable";
+        setIdentity("unavailable");
       }
-      renderAccount();
-      if (reader) await showChapter();
+      if (reader && statusName === "approved") await loadCatalogue();
     }
     async function logout() {
       if (!member || loggingOut) return;
-      loggingOut = true; generation++;
+      loggingOut = true;
       const token = member.csrf_token;
-      member = null; statusName = "loading"; protectedReset(); renderAccount();
-      if (reader) renderGate();
+      setIdentity("loading");
+      const epoch = generation;
       try {
         const response = await api("/auth/logout", {
           method: "POST", headers: {"X-CSRF-Token": token}
         });
         if (response.status !== 204 && response.status !== 401) throw Error();
-        statusName = "guest";
+        if (epoch === generation) setIdentity("guest");
         if (channel) channel.postMessage("logout");
       } catch {
-        statusName = "unavailable";
+        if (epoch === generation) setIdentity("logoutUnknown");
       } finally {
         loggingOut = false;
-        renderAccount();
-        if (reader) renderGate();
+        if (epoch !== generation && !disabledByPage && statusName === "loading") await refresh();
       }
     }
     if (channel) channel.onmessage = event => {
       if (event.data === "logout") {
-        generation++; protectedReset(); member = null; statusName = "guest";
-        renderAccount(); if (reader) renderGate();
+        setIdentity("guest");
+      } else if (event.data === "entitlement-revoked" && statusName !== "guest") {
+        if (member) setIdentity("pending", member);
+        else setIdentity("unavailable");
       }
     };
     window.addEventListener("pagehide", () => {
-      disabledByPage = true; generation++; protectedReset(); member = null; statusName = "loading";
-      renderAccount();
+      disabledByPage = true;
+      setIdentity("loading");
     });
     window.addEventListener("pageshow", event => {
       disabledByPage = false;
@@ -298,9 +326,9 @@
     });
     window.addEventListener("hashchange", () => {
       current = chapterFromHash();
-      if (reader) { renderChoices(); showChapter(); }
+      if (reader && statusName === "approved") { renderChoices(); showChapter(); }
     });
-    if (reader) loadCatalogue();
+    window.addEventListener("focus", refresh);
     refresh();
   }
   document.querySelectorAll("[data-castle-account],[data-castle-reader]").forEach(mount);
