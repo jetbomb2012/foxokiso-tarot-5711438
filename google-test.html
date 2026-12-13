@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light">
+  <title>Google 登入測試｜古堡</title>
+  <style>
+    :root { --wine:#58202b; --deep:#31121a; --gold:#d4b276; --ivory:#fff9ed; --ink:#30231e; --muted:#6c584c; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; min-height:100vh; color:var(--ivory); background:radial-gradient(ellipse at 28% 22%,#702e36 0,transparent 55%),linear-gradient(140deg,#471924,var(--deep) 65%,#211013); font:1rem/1.6 "Microsoft JhengHei",system-ui,sans-serif; }
+    h1,h2,.brand { font-family:"Noto Serif TC","Songti TC",serif; }
+    header, main { width:min(100% - 2.5rem,54rem); margin:auto; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:1.35rem 0; border-bottom:1px solid #b98e6555; }
+    .brand { display:inline-flex; align-items:center; gap:.65rem; color:#f7e4bc; font-size:1.25rem; letter-spacing:.12em; font-weight:700; }
+    .tower { width:1.25rem; height:1.45rem; background:var(--gold); clip-path:polygon(0 0,22% 0,22% 23%,39% 23%,39% 0,61% 0,61% 23%,78% 23%,78% 0,100% 0,100% 39%,87% 48%,93% 100%,7% 100%,13% 48%,0 39%); }
+    header a { color:#efdcbb; font-size:.9rem; text-underline-offset:.3em; }
+    main { padding:clamp(2.5rem,9vh,6rem) 0 3rem; }
+    .panel { display:grid; grid-template-columns:.9fr 1.1fr; border:1px solid #c6a16a; border-radius:1rem; overflow:hidden; background:var(--ivory); box-shadow:0 1.5rem 4rem #17060a40; }
+    .intro { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:center; padding:clamp(1.65rem,4vw,3.4rem); background:linear-gradient(145deg,#632532 5%,#431923); }
+    .intro::before { content:""; position:absolute; z-index:-1; width:72%; height:130%; right:-38%; bottom:-60%; border:1px solid #dfbd8145; border-radius:50% 50% 0 0; box-shadow:0 0 0 1rem #431923,0 0 0 calc(1rem + 1px) #dfbd812a; transform:rotate(16deg); }
+    h1 { margin:0; color:#ffedca; font-size:clamp(2.15rem,4.6vw,3.55rem); line-height:1.22; letter-spacing:-.03em; }
+    .intro p { margin:1rem 0 0; max-width:21em; color:#f1dfc7; }
+    .workspace { min-width:0; min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:clamp(1.45rem,4vw,3.25rem); color:var(--ink); }
+    h2 { margin:0 0 .6rem; font-size:1.55rem; line-height:1.4; }
+    p { margin:.4rem 0; }
+    .hint,#status { color:var(--muted); font-size:.92rem; }
+    #status { margin:0 0 1rem; }
+    #status:empty { display:none; }
+    form { display:grid; gap:.6rem; }
+    label,dt { font-weight:650; }
+    input,button { font:inherit; }
+    input { min-width:0; width:100%; padding:.65rem .8rem; border:1px solid #aa9279; color:var(--ink); background:#fffdf8; border-radius:.4rem; }
+    button { width:fit-content; cursor:pointer; min-height:2.65rem; border:1px solid var(--wine); border-radius:.45rem; padding:.5rem 1rem; background:var(--wine); color:#fff9ed; }
+    button:hover { background:#75333d; }
+    button.quiet { color:var(--wine); background:transparent; border-color:#bba188; }
+    button.quiet:hover { background:#f2e8d9; }
+    :focus-visible { outline:3px solid #a67522; outline-offset:3px; }
+    #google-button { width:100%; max-width:20rem; }
+    #google-button > div { max-width:100%; }
+    .profile { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin:.75rem 0 1rem; }
+    .portrait { flex:none; width:4rem; height:4rem; border-radius:50%; overflow:hidden; display:grid; place-items:center; color:var(--wine); background:#eadbc1; font-size:1.45rem; }
+    .portrait > * { grid-area:1/1; }
+    .portrait img { width:100%; height:100%; object-fit:cover; }
+    dl { min-width:0; margin:0; }
+    dt { font-size:.78rem; color:var(--muted); }
+    dd { margin:0 0 .3rem; overflow-wrap:anywhere; }
+    .actions { display:flex; flex-wrap:wrap; gap:.6rem; }
+    @media (max-width:40rem) { .panel { grid-template-columns:1fr; } .intro { padding:1.65rem; } .workspace { min-height:16rem; } main { padding-top:2rem; } }
+  </style>
+</head>
+<body>
+  <header><span class="brand"><span class="tower" aria-hidden="true"></span>古堡</span><a href="/">返回首頁</a></header>
+  <main>
+    <article class="panel" aria-labelledby="title">
+      <div class="intro"><h1 id="title">Google<br>登入測試</h1><p>使用 Google 帳戶登入，在此頁查看你的姓名、頭像與 Email。</p></div>
+      <div class="workspace">
+        <h2 id="heading">帳戶登入</h2>
+        <p id="status" role="status" aria-live="polite"></p>
+        <noscript>請啟用 JavaScript 以載入 Google 登入按鈕。</noscript>
+        <form id="setup" hidden>
+          <label for="client-id">Castle Identity Test 的 Web Client ID</label>
+          <input id="client-id" type="text" dir="ltr" required maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="setup-hint">
+          <p class="hint" id="setup-hint">請輸入以 .apps.googleusercontent.com 結尾的公開識別碼。</p>
+          <button type="submit">載入 Google 登入按鈕</button>
+        </form>
+        <div id="google-button"></div>
+        <button class="quiet" id="retry" type="button" hidden>重新載入</button>
+        <div id="profile" hidden>
+          <div class="profile">
+            <div class="portrait"><span id="initial" aria-hidden="true"></span><img id="photo" alt="Google 帳戶頭像" width="64" height="64" referrerpolicy="no-referrer" hidden></div>
+            <dl><dt>姓名</dt><dd id="name"></dd><dt>Email</dt><dd id="email"></dd></dl>
+          </div>
+          <div class="actions"><button type="button" id="logout">登出</button><button type="button" class="quiet" id="clear">清除本頁登入狀態</button></div>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      // This is the public Web client ID. An empty value enables per-visit setup.
+      const configuredClientId = "";
+      const SDK = "https://accounts.google.com/gsi/client";
+      const PUBLIC_KEYS = "https://www.googleapis.com/oauth2/v3/certs";
+      const byId = id => document.getElementById(id);
+      const clientInput = byId("client-id");
+      const status = byId("status");
+      const buttonHost = byId("google-button");
+      const photo = byId("photo");
+      let generation = 0;
+      let accepting = false;
+      let clientId = "";
+      let nonce = "";
+
+      function clearProfile() {
+        byId("profile").hidden = true;
+        photo.hidden = true;
+        photo.removeAttribute("src");
+        for (const id of ["initial", "name", "email"]) byId(id).textContent = "";
+        byId("heading").textContent = "帳戶登入";
+      }
+
+      function reset(signOut) {
+        accepting = false;
+        generation++;
+        clearProfile();
+        status.textContent = "";
+        try {
+          if (signOut) window.google?.accounts?.id?.disableAutoSelect();
+        } finally {
+          // A fresh document has a fresh nonce. Late popup callbacks are discarded.
+          window.location.reload();
+        }
+      }
+
+      function decodePart(value) {
+        if (!/^[A-Za-z0-9_-]+$/.test(value)) throw Error();
+        const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      }
+
+      // The credential stays inside this callback chain. Only public keys are fetched.
+      async function readProfile(credential) {
+        if (typeof credential !== "string" || credential.length > 16384) throw Error();
+        const parts = credential.split(".");
+        if (parts.length !== 3) throw Error();
+        const decoder = new TextDecoder("utf-8", {fatal:true});
+        const header = JSON.parse(decoder.decode(decodePart(parts[0])));
+        if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) throw Error();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        let keys;
+        try {
+          const response = await fetch(PUBLIC_KEYS, {
+            credentials:"omit", redirect:"error", referrerPolicy:"no-referrer", signal:controller.signal
+          });
+          if (!response.ok) throw Error();
+          ({keys} = await response.json());
+        } finally {
+          clearTimeout(timer);
+        }
+        const jwk = keys.find(key => key.kid === header.kid && key.kty === "RSA");
+        if (!jwk) throw Error();
+        const algorithm = {name:"RSASSA-PKCS1-v1_5", hash:"SHA-256"};
+        const key = await crypto.subtle.importKey("jwk", jwk, algorithm, false, ["verify"]);
+        const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
+        if (!await crypto.subtle.verify(algorithm.name, key, decodePart(parts[2]), signed)) throw Error();
+        const claims = JSON.parse(decoder.decode(decodePart(parts[1])));
+        const now = Date.now() / 1000;
+        if (!["https://accounts.google.com","accounts.google.com"].includes(claims.iss) ||
+            claims.aud !== clientId || claims.nonce !== nonce || typeof claims.sub !== "string" || !claims.sub ||
+            !Number.isFinite(claims.exp) || claims.exp <= now) throw Error();
+        return {
+          name: typeof claims.name === "string" ? claims.name : "",
+          email: typeof claims.email === "string" ? claims.email : "",
+          picture: typeof claims.picture === "string" ? claims.picture : ""
+        };
+      }
+
+      function showProfile(person) {
+        byId("name").textContent = person.name || "未提供";
+        byId("email").textContent = person.email || "未提供";
+        byId("initial").textContent = Array.from(person.name || person.email || "人")[0];
+        if (person.picture) {
+          try {
+            const url = new URL(person.picture);
+            if (url.protocol === "https:" && !url.username && !url.password && !url.port &&
+                /(^|\.)googleusercontent\.com$/i.test(url.hostname)) {
+              photo.src = url.href;
+              photo.hidden = false;
+            }
+          } catch { /* Keep the initial if Google supplies no usable picture. */ }
+        }
+        byId("heading").textContent = "已登入 Google";
+        buttonHost.hidden = true;
+        byId("profile").hidden = false;
+        status.textContent = "帳戶資料僅顯示於本頁。";
+        byId("logout").focus();
+      }
+
+      async function onCredential(response) {
+        if (!accepting) return;
+        const current = ++generation;
+        status.textContent = "正在驗證 Google 帳戶…";
+        try {
+          const person = await readProfile(response?.credential);
+          if (current !== generation || !accepting) return;
+          accepting = false;
+          showProfile(person);
+        } catch {
+          if (current === generation && accepting) status.textContent = "無法驗證 Google 帳戶，請重新登入。";
+        }
+      }
+
+      function loadButton(id) {
+        clientId = id;
+        byId("setup").hidden = true;
+        clientInput.value = "";
+        status.textContent = "正在載入 Google 登入按鈕…";
+        const script = document.createElement("script");
+        script.src = SDK;
+        script.async = true;
+        function unavailable() {
+          accepting = false;
+          status.textContent = "無法載入 Google 登入，請確認網路連線後重試。";
+          byId("retry").hidden = false;
+        }
+        script.onerror = unavailable;
+        script.onload = () => {
+          try {
+            nonce = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+            const gis = window.google.accounts.id;
+            gis.initialize({client_id:clientId, callback:onCredential, ux_mode:"popup", nonce, auto_select:false});
+            gis.renderButton(buttonHost, {type:"standard", theme:"outline", size:"large", text:"signin_with", locale:"zh-TW", width:Math.min(320,buttonHost.clientWidth)});
+            accepting = true;
+            status.textContent = "點選按鈕，在 Google 視窗中選擇帳戶。";
+          } catch { unavailable(); }
+        };
+        document.head.append(script);
+      }
+
+      function validId(id) { return /^\d+(?:-[A-Za-z0-9_-]+)?\.apps\.googleusercontent\.com$/.test(id); }
+      byId("setup").addEventListener("submit", event => {
+        event.preventDefault();
+        const id = clientInput.value.trim();
+        if (!validId(id)) {
+          clientInput.setCustomValidity("請輸入完整的 Google Web Client ID。");
+          clientInput.reportValidity();
+          return;
+        }
+        loadButton(id);
+      });
+      clientInput.addEventListener("input", () => clientInput.setCustomValidity(""));
+      photo.addEventListener("error", () => { photo.hidden = true; photo.removeAttribute("src"); });
+      byId("logout").addEventListener("click", () => reset(true));
+      byId("clear").addEventListener("click", () => reset(false));
+      byId("retry").addEventListener("click", () => reset(false));
+      window.addEventListener("pagehide", () => { accepting = false; generation++; clearProfile(); });
+      window.addEventListener("pageshow", event => { if (event.persisted) window.location.reload(); });
+
+      if (window.location.protocol === "file:" || !window.isSecureContext || !window.crypto?.subtle) {
+        status.textContent = "請使用 HTTPS 或本機 localhost 開啟本頁。";
+      } else if (validId(configuredClientId)) {
+        loadButton(configuredClientId);
+      } else {
+        byId("setup").hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
