@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>古堡｜Google 登入測試</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#741d28,transparent 72%),#190b10;color:#fff2db;font:16px/1.7 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:20px}
+main{text-align:center;width:min(100%,460px);min-width:0;padding:38px clamp(12px,5vw,34px);background:#260e15ed;border:1px solid #c79954;outline:1px solid #805134;outline-offset:-7px;border-radius:14px;box-shadow:0 22px 70px #0e030988}
+svg{width:74px;color:#eac583}header{color:#edca8c;letter-spacing:.22em;font-size:13px}
+h1{font:600 clamp(22px,6vw,30px)/1.45 serif;margin:18px 0 8px}
+p{margin:6px auto 20px;color:#e4cbbb}#gis{display:flex;justify-content:center;min-height:44px}
+[hidden]{display:none!important}
+button{background:#efcf94;color:#381019;font:inherit;font-weight:bold;border:0;border-radius:30px;padding:10px 24px;cursor:pointer}
+footer{border-top:1px solid #744532;margin-top:26px;padding-top:18px;font-size:14px;color:#d9bfae}
+img{border-radius:50%;border:2px solid #eac583;object-fit:cover}
+strong{display:block;font-size:22px}#profile,#state{overflow-wrap:anywhere}
+</style>
+<main>
+<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M40 3 72 17v26Q71 62 40 77 9 62 8 43V17Z"/>
+<path d="M20 52V26h5v5h5v-5h5v12h10V26h5v5h5v-5h5v26H46v-6a6 6 0 0 0-12 0v6Z"/>
+<path fill="currentColor" d="m40 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>
+<header>古堡 · CASTLE</header>
+<h1>Google 登入測試</h1>
+<p id="state" role="status">正在載入 Google 登入按鈕…</p>
+<div id="gis"></div>
+<section id="profile" hidden>
+<img id="photo" alt="Google 帳號頭像" width="72" height="72" referrerpolicy="no-referrer" hidden>
+<strong id="person"></strong><p id="email"></p>
+<button id="clear">登出並清除本頁資料</button>
+</section>
+<button id="retry" hidden>重新載入</button>
+<footer>僅測試 Google 帳號回傳。<br>本頁不建立古堡會員工作階段，也不會登出您的 Google 帳號。</footer>
+<noscript>請啟用 JavaScript 後重新載入。</noscript>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const client='1064463469376-i3st6ap9togp86313t8ri59p7hpkrf9d.apps.googleusercontent.com';
+const say=msg=>el('state').textContent=msg;
+function reset(){
+  el('profile').hidden=true;
+  el('photo').hidden=true;
+  el('photo').removeAttribute('src');
+  el('person').textContent=el('email').textContent='';
+  el('gis').hidden=false;
+}
+function receive(response){
+  reset();
+  try{
+    // Display only. Never use decoded claims as evidence of authorization.
+    const parts=response.credential.split('.');
+    if(parts.length!==3 || parts.some(s=>!s))throw Error();
+    const raw=atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'));
+    const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
+    if(data.aud!==client || !['https://accounts.google.com','accounts.google.com'].includes(data.iss)
+      || !Number.isFinite(data.exp) || data.exp<=Date.now()/1000 || typeof data.email!=='string' || !data.email)throw Error();
+    el('person').textContent=typeof data.name==='string'?data.name:'Google 使用者';
+    el('email').textContent=data.email;
+    if(typeof data.picture==='string' && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(data.picture)){
+      el('photo').onerror=()=>el('photo').hidden=true;
+      el('photo').hidden=false;
+      el('photo').src=data.picture;
+    }
+    el('gis').hidden=true;
+    el('profile').hidden=false;
+    say('已收到帳號資料，尚未經伺服器驗證。');
+    el('clear').focus();
+  }catch{say('無法讀取帳號資料，請重新登入。')}
+}
+el('clear').onclick=()=>{
+  reset();
+  say('已清除本頁資料，可重新選擇帳號。');
+  window.google?.accounts?.id?.disableAutoSelect?.();
+};
+window.addEventListener('pagehide',reset);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+el('retry').onclick=()=>location.reload();
+if(!['https://28825252.top','https://www.28825252.top'].includes(location.origin)){
+  el('gis').hidden=true;
+  say('目前是預覽模式。請從 https://28825252.top/google-test.html 開啟已部署的測試頁。');
+}else{
+  const sdk=document.createElement('script');
+  function failed(){say('Google 登入元件未載入，請檢查網路或瀏覽器設定。');el('retry').hidden=false}
+  const timer=setTimeout(failed,15000);
+  sdk.onerror=()=>{clearTimeout(timer);failed()};
+  sdk.onload=()=>{
+    clearTimeout(timer);
+    try{
+      const gis=google.accounts.id;
+      gis.initialize({client_id:client,callback:receive,ux_mode:'popup',auto_select:false});
+      gis.renderButton(el('gis'),{theme:'outline',size:'large',shape:'pill',locale:'zh_TW',width:Math.min(300,el('gis').clientWidth)});
+      el('retry').hidden=true;
+      say('選擇 Google 帳號，測試姓名、頭像與電子郵件回傳。');
+    }catch{failed()}
+  };
+  sdk.src='https://accounts.google.com/gsi/client';
+  document.head.append(sdk);
+}
+</script>
+</html>
